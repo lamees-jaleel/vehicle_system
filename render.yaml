@@ -1,13 +1,15 @@
 # Render Blueprint for the Vynzora Vehicle Inventory & Booking REST API.
-# Note: Render's free PostgreSQL database expires after 30 days.
-# Use a permanent free PostgreSQL provider (e.g. Neon, 1 GB free, supports btree_gist)
-# and paste its connection string into DATABASE_URL in the Render dashboard.
+# Uses the existing Render PostgreSQL 19 instance (vehicle-system-db, database
+# vehicle_system_db, region Singapore, plan Free) via DATABASE_URL.
+# Do NOT add a `databases:` block here, which would create a second database.
+# Note: Render Free PostgreSQL databases expire 30 days after creation.
 
 services:
   - type: web
     name: vehicle-inventory-api
     runtime: docker
     plan: free
+    region: singapore
     healthCheckPath: /health/
     # Render free tier does not support preDeployCommand, so migrations run before Gunicorn starts.
     dockerCommand: sh -c "python manage.py migrate --noinput && exec gunicorn vehicle_system.wsgi:application --bind 0.0.0.0:${PORT:-10000} --workers ${GUNICORN_WORKERS:-2} --no-control-socket"
@@ -20,11 +22,7 @@ services:
         value: Asia/Kolkata
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      - key: DJANGO_ALLOWED_HOSTS
-        sync: false # Set to your Render hostname, e.g. vehicle-inventory-api.onrender.com
-      - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        sync: false # Set to https://<your-service>.onrender.com
       - key: DATABASE_URL
-        sync: false # Paste Neon PostgreSQL URL (must include ?sslmode=require)
+        sync: false # Paste the Internal Database URL from Render's vehicle-system-db instance
       - key: GUNICORN_WORKERS
         value: "2"

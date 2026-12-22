@@ -212,7 +212,8 @@ See [`.env.example`](.env.example) for the complete template.
 | `POSTGRES_PASSWORD` | Yes (if no `DATABASE_URL`) | — | PostgreSQL password. |
 | `POSTGRES_HOST` | No | `localhost` | Database host (`db` inside Docker Compose). |
 | `POSTGRES_PORT` | No | `5432` | Database port. |
-| `DATABASE_URL` | Optional | — | Overrides `POSTGRES_*` variables (recommended for Neon/Render). |
+| `DATABASE_URL` | Optional | — | Overrides `POSTGRES_*` variables (recommended for Render PostgreSQL). |
+| `RENDER_EXTERNAL_HOSTNAME` | Optional (prod) | `""` | Auto-injected by Render; added to `ALLOWED_HOSTS` and as `https://...` in `CSRF_TRUSTED_ORIGINS`. |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Optional (prod) | `[]` | Comma-separated HTTPS origins (e.g., `https://your-app.onrender.com`). |
 | `DJANGO_SECURE_SSL_REDIRECT` | Optional (prod) | `True` | Redirect HTTP requests to HTTPS. |
 | `DJANGO_SECURE_HSTS_SECONDS` | Optional (prod) | `31536000` | HTTP Strict Transport Security duration. |
@@ -391,18 +392,17 @@ ruff format --check .
 
 ---
 
-## Deployment (Render + Neon PostgreSQL)
+## Deployment (Render Web Service + Render PostgreSQL 19)
 
-Render's free PostgreSQL database expires after 30 days. For a permanent free-tier deployment, pair **Render Free Docker Web Service** (configured in [`render.yaml`](render.yaml)) with **Neon Free PostgreSQL** (1 GB persistent storage, no expiry, supports `btree_gist`, auto-wakes from scale-to-zero).
+The project is configured via [`render.yaml`](render.yaml) to deploy as a **Render Free Docker Web Service** in **Singapore** connected to an existing **Render PostgreSQL 19** database (`vehicle-system-db`, database `vehicle_system_db`, region `Singapore`, plan `Free`).
 
-1. Create a Neon PostgreSQL project and copy its connection string (with `?sslmode=require`).
-2. Push this repository to GitHub (confirm `.env` is not tracked).
-3. In Render, choose **New + -> Blueprint** and select the repository (`render.yaml` is detected automatically).
-4. Set the prompted environment variables:
-   - `DATABASE_URL` = your Neon connection string
-   - `DJANGO_ALLOWED_HOSTS` = `<your-service>.onrender.com`
-   - `DJANGO_CSRF_TRUSTED_ORIGINS` = `https://<your-service>.onrender.com`
-5. Deploy. Render's free tier runs `python manage.py migrate --noinput` before starting Gunicorn and checks `/health/`.
+> **Free-tier limitation:** Render Free PostgreSQL databases expire **30 days** after creation (with a 14-day grace period before deletion), and free Render web services sleep after 15 minutes of inactivity.
+
+1. In the Render dashboard, open your existing **`vehicle-system-db`** PostgreSQL instance and copy its **Internal Database URL** (never commit or hardcode this value).
+2. In Render, choose **New + -> Blueprint** and select `https://github.com/lamees-jaleel/vehicle_system` (`render.yaml` is detected automatically; it does not create another database).
+3. Paste the Internal Database URL into **`DATABASE_URL`** when prompted.
+4. `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` are configured automatically from Render's **`RENDER_EXTERNAL_HOSTNAME`** environment variable. You can still set `DJANGO_ALLOWED_HOSTS` or `DJANGO_CSRF_TRUSTED_ORIGINS` explicitly in the dashboard to add custom domains.
+5. Deploy. Because Render's free tier does not support `preDeployCommand`, the startup command runs `python manage.py migrate --noinput` before launching Gunicorn (`2` workers, WhiteNoise enabled) and verifies `/health/`.
 
 ---
 
