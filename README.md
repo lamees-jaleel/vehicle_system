@@ -2,8 +2,6 @@
 
 A Django REST Framework backend for managing vehicle inventory, filtering vehicles by attributes, and creating conflict-free bookings with server-side pricing, transactional locking, and PostgreSQL range constraints.
 
-Built for the Vynzora Django Developer Backend Task by **Lamees Jaleel**.
-
 ---
 
 ## Live Demo
