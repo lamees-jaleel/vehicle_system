@@ -2,8 +2,6 @@
 
 A Django REST Framework backend for managing vehicle inventory, filtering vehicles by attributes, and creating conflict-free bookings with server-side pricing, transactional locking, and PostgreSQL range constraints.
 
----
-
 ## Live Demo
 
 | Service | URL |
@@ -429,7 +427,7 @@ Per the assignment requirements, API endpoints are intentionally accessible with
 - **Swagger UI:** https://vehicle-inventory-api-ija7.onrender.com/api/docs/
 - **ReDoc:** https://vehicle-inventory-api-ija7.onrender.com/api/redoc/
 - **Health Check:** https://vehicle-inventory-api-ija7.onrender.com/health/
-- **Demo Video (2–5 min):** `TBD — add YouTube or Google Drive link after recording`
+- **Demo Video (2–5 min):** https://drive.google.com/file/d/1PQ3u1tpHu8J6ln9QDhOrPABOG9hmn0nv/view?usp=drive_link
 
 ---
 
