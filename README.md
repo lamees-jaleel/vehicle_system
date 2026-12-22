@@ -154,8 +154,8 @@ Requires Docker Desktop (or Docker Engine with Compose).
 
 1. **Clone the repository:**
    ```bash
-   git clone <your-repo-url>
-   cd <repo-folder>
+   git clone 'https://github.com/lamees-jaleel/vehicle_system'
+   cd vehicle_system
    ```
 2. **Create your local `.env` file from the template:**
    ```bash
