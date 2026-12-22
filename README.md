@@ -6,6 +6,19 @@ Built for the Vynzora Django Developer Backend Task by **Lamees Jaleel**.
 
 ---
 
+## Live Demo
+
+| Service | URL |
+| --- | --- |
+| **Live API** | https://vehicle-inventory-api-ija7.onrender.com/api/ |
+| **Swagger UI** | https://vehicle-inventory-api-ija7.onrender.com/api/docs/ |
+| **ReDoc** | https://vehicle-inventory-api-ija7.onrender.com/api/redoc/ |
+| **Health Check** | https://vehicle-inventory-api-ija7.onrender.com/health/ |
+
+> **Free-tier notice:** This deployment runs on Render's free tier (the web service sleeps after 15 minutes of inactivity, so the first request may take ~30–60 seconds to wake up) and uses a temporary free Render PostgreSQL database (expires 30 days after creation).
+
+---
+
 ## Features
 
 - Full CRUD API for vehicles (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) with case-insensitive `brand` filtering, `fuel_type` filtering, `is_available` filtering, and combined filters.
@@ -414,8 +427,10 @@ Per the assignment requirements, API endpoints are intentionally accessible with
 
 ## Live API & Demonstration Video
 
-- **Live API URL:** `TBD — add deployed Render URL after deployment`
-- **Swagger UI URL:** `TBD — add https://<your-service>.onrender.com/api/docs/ after deployment`
+- **Live API:** https://vehicle-inventory-api-ija7.onrender.com/api/
+- **Swagger UI:** https://vehicle-inventory-api-ija7.onrender.com/api/docs/
+- **ReDoc:** https://vehicle-inventory-api-ija7.onrender.com/api/redoc/
+- **Health Check:** https://vehicle-inventory-api-ija7.onrender.com/health/
 - **Demo Video (2–5 min):** `TBD — add YouTube or Google Drive link after recording`
 
 ---
