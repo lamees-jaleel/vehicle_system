@@ -20,6 +20,7 @@ RUN pip install -r requirements.txt
 
 # Copy project source code
 COPY --chown=appuser:appgroup . .
+RUN chmod 755 /app/start-render.sh
 
 # Collect static assets (Django Admin, DRF) using ephemeral build-only values
 RUN DJANGO_SETTINGS_MODULE=vehicle_system.settings.production \
