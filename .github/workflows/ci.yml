@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_DB: vehicle_system_db
+          POSTGRES_USER: vehicle_user
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U vehicle_user -d vehicle_system_db"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DJANGO_SECRET_KEY: ci-only-secret-key-with-more-than-32-characters-0123456789
+      DJANGO_DEBUG: "False"
+      DJANGO_SETTINGS_MODULE: vehicle_system.settings.local
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_TIME_ZONE: Asia/Kolkata
+      POSTGRES_DB: vehicle_system_db
+      POSTGRES_USER: vehicle_user
+      POSTGRES_PASSWORD: ci_test_password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.15.3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15.3"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Ruff lint check
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Django system & database check
+        run: python manage.py check --database default
+
+      - name: Migration drift check
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Apply database migrations
+        run: python manage.py migrate --noinput
+
+      - name: OpenAPI schema validation
+        run: python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi-schema.yaml
+
+      - name: Run tests with coverage (>= 90%)
+        run: |
+          coverage run --source=inventory,vehicle_system manage.py test inventory --noinput
+          coverage report --show-missing --fail-under=90

@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Linting, formatting, and test coverage
+ruff==0.17.8
+coverage==7.18.0
